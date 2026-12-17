@@ -19,7 +19,7 @@ quote id used to buy a policy). Every scenario's HTTP transcript is attached to 
 
 Matching UI frameworks for the insurance domain: `insurance-selenium-java` and `insurance-playwright-dotnet`.
 
-## Features and scenarios (15)
+## Features and scenarios (24)
 
 | Feature (tag) | Scenario |
 |---|---|
@@ -38,6 +38,15 @@ Matching UI frameworks for the insurance domain: `insurance-selenium-java` and `
 | claims | A claim without an amount is rejected |
 | claims | A claim's status can be followed |
 | claims | An unknown claim returns 404 |
+| renewals (`@renewals`) | A renewal offer is made for a policy nearing its end |
+| renewals | A cancelled policy cannot be renewed |
+| renewals | A renewal is not open while more than 60 days remain |
+| renewals | Accepting the offer issues the next policy |
+| renewals | An offer cannot be accepted twice |
+| renewals | A named driver can be added to a policy |
+| renewals | A named driver must be at least 18 |
+| renewals | The named drivers of a policy are listed |
+| renewals | Drivers cannot be added to an unknown policy |
 
 Responses are also validated against JSON schemas in `src/test/resources/schemas`.
 

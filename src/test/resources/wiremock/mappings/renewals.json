@@ -1,0 +1,129 @@
+{
+  "mappings": [
+    {
+      "name": "renewal offer POL-7002",
+      "scenarioName": "RN-7002",
+      "requiredScenarioState": "Started",
+      "request": { "method": "GET", "urlPath": "/api/policies/POL-7002/renewal" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"renewalId\":\"RN-7002\",\"policyNumber\":\"POL-7002\",\"holder\":\"Arjun Rao\",\"currentPremium\":1200.0,\"loyaltyDiscountPercent\":5,\"renewalPremium\":1140.0,\"currency\":\"USD\",\"currentEndDate\":\"2027-05-31\",\"offerExpires\":\"{{now offset='14 days' format='yyyy-MM-dd'}}\",\"status\":\"OFFERED\"}"
+      }
+    },
+    {
+      "name": "accept renewal POL-7002",
+      "scenarioName": "RN-7002",
+      "requiredScenarioState": "Started",
+      "newScenarioState": "accepted",
+      "request": { "method": "POST", "urlPath": "/api/policies/POL-7002/renewal/accept" },
+      "response": {
+        "status": 201,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"policyNumber\":\"POL-{{randomValue length=6 type='NUMERIC'}}\",\"quoteId\":\"QT-RN7002\",\"renewedFrom\":\"POL-7002\",\"holder\":\"Arjun Rao\",\"status\":\"ACTIVE\",\"startDate\":\"2027-06-01\",\"endDate\":\"2028-05-31\",\"premium\":1140.0,\"currency\":\"USD\"}"
+      }
+    },
+    {
+      "name": "renewal offer POL-7002 accepted",
+      "scenarioName": "RN-7002",
+      "requiredScenarioState": "accepted",
+      "request": { "method": "GET", "urlPath": "/api/policies/POL-7002/renewal" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"renewalId\":\"RN-7002\",\"policyNumber\":\"POL-7002\",\"holder\":\"Arjun Rao\",\"currentPremium\":1200.0,\"loyaltyDiscountPercent\":5,\"renewalPremium\":1140.0,\"currency\":\"USD\",\"currentEndDate\":\"2027-05-31\",\"offerExpires\":\"{{now offset='14 days' format='yyyy-MM-dd'}}\",\"status\":\"ACCEPTED\"}"
+      }
+    },
+    {
+      "name": "accept renewal POL-7002 twice",
+      "scenarioName": "RN-7002",
+      "requiredScenarioState": "accepted",
+      "request": { "method": "POST", "urlPath": "/api/policies/POL-7002/renewal/accept" },
+      "response": {
+        "status": 409,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "error": { "code": "ALREADY_RENEWED", "message": "Renewal RN-7002 has already been accepted" } }
+      }
+    },
+    {
+      "name": "renewal offer for a cancelled policy",
+      "request": { "method": "GET", "urlPath": "/api/policies/POL-7003/renewal" },
+      "response": {
+        "status": 409,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "error": { "code": "POLICY_CANCELLED", "message": "Policy POL-7003 is cancelled and cannot be renewed" } }
+      }
+    },
+    {
+      "name": "renewal not open yet",
+      "request": { "method": "GET", "urlPath": "/api/policies/POL-7004/renewal" },
+      "response": {
+        "status": 422,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "error": { "code": "RENEWAL_NOT_OPEN", "message": "Policy POL-7004 can be renewed from 60 days before it ends", "renewableFrom": "2027-04-02" } }
+      }
+    },
+    {
+      "name": "renewal of an unknown policy",
+      "priority": 9,
+      "request": { "method": "GET", "urlPathPattern": "/api/policies/[A-Z0-9-]+/renewal" },
+      "response": {
+        "status": 404,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"error\":{\"code\":\"POLICY_NOT_FOUND\",\"message\":\"Policy {{request.pathSegments.[2]}} not found\"}}"
+      }
+    },
+    {
+      "name": "named driver under 18",
+      "priority": 4,
+      "request": {
+        "method": "POST", "urlPath": "/api/policies/POL-7002/drivers",
+        "bodyPatterns": [ { "matchesJsonPath": "$[?(@.age < 18)]" } ]
+      },
+      "response": {
+        "status": 400,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "error": { "code": "VALIDATION_ERROR", "message": "A named driver must be at least 18 years old", "fields": ["age"] } }
+      }
+    },
+    {
+      "name": "named driver added",
+      "priority": 5,
+      "request": {
+        "method": "POST", "urlPath": "/api/policies/POL-7002/drivers",
+        "bodyPatterns": [ { "matchesJsonPath": "$.name" }, { "matchesJsonPath": "$[?(@.age >= 18)]" } ]
+      },
+      "response": {
+        "status": 201,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"driverId\":\"DRV-{{randomValue length=5 type='NUMERIC'}}\",\"policyNumber\":\"POL-7002\",\"name\":\"{{jsonPath request.body '$.name'}}\",\"age\":{{jsonPath request.body '$.age'}},\"status\":\"NAMED\",\"addedOn\":\"{{now format='yyyy-MM-dd'}}\"}"
+      }
+    },
+    {
+      "name": "named drivers of POL-7002",
+      "request": { "method": "GET", "urlPath": "/api/policies/POL-7002/drivers" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "policyNumber": "POL-7002",
+          "total": 2,
+          "drivers": [
+            { "driverId": "DRV-10001", "name": "Arjun Rao", "age": 41, "status": "MAIN" },
+            { "driverId": "DRV-10002", "name": "Meera Rao", "age": 39, "status": "NAMED" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "drivers of an unknown policy",
+      "priority": 9,
+      "request": { "urlPathPattern": "/api/policies/[A-Z0-9-]+/drivers" },
+      "response": {
+        "status": 404,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"error\":{\"code\":\"POLICY_NOT_FOUND\",\"message\":\"Policy {{request.pathSegments.[2]}} not found\"}}"
+      }
+    }
+  ]
+}

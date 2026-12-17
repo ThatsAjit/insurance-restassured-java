@@ -54,4 +54,23 @@ public class InsuranceService {
     public Response claim(String claimId) {
         return given().spec(client.spec()).get("/api/claims/{id}", claimId);
     }
+
+    public Response renewalOffer(String policyNumber) {
+        return given().spec(client.spec()).get("/api/policies/{n}/renewal", policyNumber);
+    }
+
+    public Response acceptRenewal(String policyNumber) {
+        return given().spec(client.spec()).body(Map.of("accept", true)).post("/api/policies/{n}/renewal/accept", policyNumber);
+    }
+
+    public Response addDriver(String policyNumber, String name, int age) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("name", name);
+        body.put("age", age);
+        return given().spec(client.spec()).body(body).post("/api/policies/{n}/drivers", policyNumber);
+    }
+
+    public Response drivers(String policyNumber) {
+        return given().spec(client.spec()).get("/api/policies/{n}/drivers", policyNumber);
+    }
 }
